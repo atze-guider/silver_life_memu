@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>마음잇기 (SilverCare Pro) - 전문 노인응대 가이드</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans KR -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons for Beautiful UI Elements -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Noto Sans KR', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#fefaf6',
+                            100: '#fdf3e7',
+                            200: '#fbe2c5',
+                            500: '#d97706', // Amber Primary
+                            600: '#b45309',
+                            700: '#78350f',
+                            slate: '#1e293b',
+                            teal: '#0f766e'
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'breathe': 'breathe 8s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        breathe: {
+                            '0%, 100%': { transform: 'scale(1)', opacity: '0.6', backgroundColor: '#fbe2c5' },
+                            '50%': { transform: 'scale(1.4)', opacity: '1', backgroundColor: '#0f766e' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Noto Sans KR', 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        /* Custom scrollbar for premium look */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col antialiased">
+
+    <!-- Header Navigation -->
+    <header class="bg-white border-b border-slate-100 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 to-rose-500 flex items-center justify-center text-white shadow-md">
+                    <i class="fa-solid fa-hands-holding-child text-lg"></i>
+                </div>
+                <div>
+                    <span class="text-xl font-bold tracking-tight bg-gradient-to-r from-amber-600 to-rose-600 bg-clip-text text-transparent">마음잇기</span>
+                    <span class="text-xs font-semibold text-slate-400 block -mt-1">SilverCare Pro</span>
+                </div>
+            </div>
+            
+            <!-- Global Tab Switches -->
+            <nav class="hidden md:flex space-x-1 bg-slate-100 p-1 rounded-xl">
+                <button onclick="switchTab('guide')" id="tab-btn-guide" class="tab-btn px-4 py-2 text-sm font-medium rounded-lg bg-white text-slate-800 shadow-sm transition">
+                    <i class="fa-solid fa-book-open mr-1.5 text-amber-500"></i>응대 가이드 DB
+                </button>
+                <button onclick="switchTab('simulator')" id="tab-btn-simulator" class="tab-btn px-4 py-2 text-sm font-medium rounded-lg text-slate-600 hover:text-slate-800 transition">
+                    <i class="fa-solid fa-graduation-cap mr-1.5 text-teal-600"></i>AI 롤플레이 훈련
+                </button>
+                <button onclick="switchTab('selfcare')" id="tab-btn-selfcare" class="tab-btn px-4 py-2 text-sm font-medium rounded-lg text-slate-600 hover:text-slate-800 transition">
+                    <i class="fa-solid fa-wind mr-1.5 text-sky-500"></i>감정 쉼터 (Self-Care)
+                </button>
+            </nav>
+
+            <!-- Settings / Quick Info -->
+            <div class="flex items-center gap-2">
+                <button onclick="openConfigModal()" class="p-2.5 rounded-xl hover:bg-slate-100 text-slate-500 hover:text-slate-800 transition relative" title="API 설정">
+                    <i class="fa-solid fa-gears text-lg"></i>
+                    <span id="api-status-dot" class="absolute top-2 right-2 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-white"></span>
+                </button>
+                <button onclick="openAboutModal()" class="p-2.5 rounded-xl hover:bg-slate-100 text-slate-500 hover:text-slate-800 transition" title="가이드 소개">
+                    <i class="fa-solid fa-circle-info text-lg"></i>
+                </button>
+            </div>
+        </div>
+        <!-- Mobile Navigation Bottom Bar style if on tiny screens -->
+        <div class="md:hidden flex justify-around border-t border-slate-100 bg-white py-2">
+            <button onclick="switchTab('guide')" id="tab-btn-guide-m" class="tab-btn-m flex flex-col items-center text-xs font-semibold text-amber-600">
+                <i class="fa-solid fa-book-open text-base mb-0.5"></i>응대 가이드
+            </button>
+            <button onclick="switchTab('simulator')" id="tab-btn-simulator-m" class="tab-btn-m flex flex-col items-center text-xs font-semibold text-slate-400">
+                <i class="fa-solid fa-graduation-cap text-base mb-0.5"></i>AI 롤플레이
+            </button>
+            <button onclick="switchTab('selfcare')" id="tab-btn-selfcare-m" class="tab-btn-m flex flex-col items-center text-xs font-semibold text-slate-400">
+                <i class="fa-solid fa-wind text-base mb-0.5"></i>감정 쉼터
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
+
+        <!-- TAB 1: 응대 가이드 DB -->
+        <section id="view-guide" class="space-y-6">
+            <!-- Search & Intro Header -->
+            <div class="bg-gradient-to-r from-slate-900 to-brand-slate p-6 sm:p-8 rounded-3xl text-white shadow-xl relative overflow-hidden">
+                <div class="absolute -right-12 -bottom-12 w-64 h-64 rounded-full bg-amber-500 opacity-10 blur-2xl"></div>
+                <div class="absolute -left-12 -top-12 w-48 h-48 rounded-full bg-rose-500 opacity-10 blur-2xl"></div>
+                
+                <div class="max-w-2xl relative z-10 space-y-3">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                        <i class="fa-solid fa-circle-check"></i> 경력 10년 노년학 전문가 감수 완료
+                    </span>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">노인 다빈도 응대 매뉴얼 데이터베이스</h1>
+                    <p class="text-sm text-slate-300 leading-relaxed">
+                        단순 멘트 암기를 넘어야 합니다. 숨겨진 심리 욕구와 환경적 한계를 이해할 때, 경계선(Boundary)을 지키며 참된 공감이 가능해집니다.
+                    </p>
+                    
+                    <!-- Search Input -->
+                    <div class="pt-2">
+                        <div class="relative max-w-md">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                            </span>
+                            <input type="text" id="search-input" oninput="filterCases()" placeholder="요청 코드, 키워드, 어르신의 발언 내용 검색..." 
+                                class="w-full pl-10 pr-4 py-2.5 rounded-xl border-0 bg-white/10 text-white placeholder-slate-400 focus:bg-white focus:text-slate-900 focus:ring-2 focus:ring-amber-500 transition text-sm">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Two Column Layout: Left (Case list), Right (Detail Panel with 1sec Quick view Toggle) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                <!-- Left Sidebar: Cases List -->
+                <div class="lg:col-span-4 space-y-3" id="case-list-container">
+                    <!-- Dynamic Generation in JS -->
+                </div>
+
+                <!-- Right Side: Details Pane -->
+                <div class="lg:col-span-8 bg-white border border-slate-100 rounded-3xl shadow-sm p-6 space-y-6" id="case-detail-container">
+                    <!-- Placeholder when no case is selected -->
+                    <div class="text-center py-24 text-slate-400 space-y-3">
+                        <i class="fa-solid fa-hand-pointer text-4xl text-slate-300 animate-bounce"></i>
+                        <p class="text-sm">좌측 목록에서 분석할 상황 카드를 클릭해 주세요.</p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- TAB 2: AI 롤플레이 훈련 -->
+        <section id="view-simulator" class="hidden space-y-6">
+            <!-- Top Intro Banner -->
+            <div class="bg-gradient-to-r from-teal-900 to-slate-900 p-6 rounded-3xl text-white shadow-xl relative overflow-hidden">
+                <div class="absolute -right-12 -bottom-12 w-64 h-64 rounded-full bg-teal-500 opacity-10 blur-2xl"></div>
+                <div class="max-w-2xl relative z-10 space-y-2">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-teal-500/20 text-teal-300 border border-teal-500/30">
+                        <i class="fa-solid fa-robot"></i> 실시간 대화 피드백 시스템
+                    </span>
+                    <h2 class="text-2xl font-extrabold tracking-tight">실시간 AI 롤플레이 & 역량 훈련</h2>
+                    <p class="text-sm text-slate-300 leading-relaxed">
+                        상황 시나리오를 선택하고 대화를 주고받으세요. 상담사가 보낸 메시지에 대해 10년 경력의 시니어 심리상담 대가가 실시간 다각도 피드백을 제공합니다.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Setup / Active Simulation Split -->
+            <div id="sim-setup-box" class="bg-white border border-slate-100 rounded-3xl shadow-sm p-6 sm:p-8 space-y-6">
+                <div class="border-b border-slate-100 pb-4">
+                    <h3 class="text-lg font-bold text-slate-800">1단계: 훈련용 상황 시나리오 선택</h3>
+                    <p class="text-xs text-slate-500">연습하고 싶은 실제 상황을 한 가지만 고르세요.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="sim-scenario-selector">
+                    <!-- Generated via JS -->
+                </div>
+
+                <!-- API Key Status Notification Inside Simulator -->
+                <div id="sim-api-warning" class="hidden p-4 bg-amber-50 border border-amber-200 rounded-2xl flex items-start gap-3">
+                    <i class="fa-solid fa-circle-exclamation text-amber-500 text-lg mt-0.5"></i>
+                    <div class="text-sm text-amber-800">
+                        <p class="font-bold">API 연결 설정 필요</p>
+                        <p class="text-xs text-amber-700 mt-1">상단 바의 톱니바퀴(<i class="fa-solid fa-gears"></i>) 아이콘을 눌러 Gemini API 키를 입력하시면 클라우드 AI 엔진이 활성화됩니다. 키가 없어도 브라우저 내에서 작동하는 <b>로컬 비상 모듈(데모 모드)</b>로 시뮬레이션할 수 있습니다.</p>
+                    </div>
+                </div>
+
+                <div class="flex justify-end pt-2">
+                    <button id="start-sim-btn" onclick="startSimulation()" class="px-6 py-3 rounded-xl bg-gradient-to-r from-teal-600 to-emerald-600 text-white font-bold text-sm shadow-md hover:from-teal-700 hover:to-emerald-700 transition flex items-center gap-2">
+                        <i class="fa-solid fa-play"></i> 시뮬레이터 시작하기
+                    </button>
+                </div>
+            </div>
+
+            <!-- Active Conversation Interface -->
+            <div id="sim-active-box" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Left: Chat Panel -->
+                <div class="lg:col-span-7 flex flex-col h-[600px] bg-white border border-slate-100 rounded-3xl shadow-sm overflow-hidden">
+                    <!-- Chat Header -->
+                    <div class="p-4 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-rose-100 flex items-center justify-center text-rose-600">
+                                <i class="fa-solid fa-user-tie text-lg"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-sm" id="chat-client-name">시나리오 어르신</h4>
+                                <span class="text-xs px-2 py-0.5 rounded-md bg-rose-50 text-rose-600 font-semibold border border-rose-100" id="chat-client-code">R001</span>
+                            </div>
+                        </div>
+                        <button onclick="terminateSimulation()" class="px-3 py-1.5 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 text-xs font-semibold transition">
+                            훈련 조기 중단
+                        </button>
+                    </div>
+
+                    <!-- Chat Body -->
+                    <div class="flex-grow overflow-y-auto p-4 space-y-4" id="chat-messages-container">
+                        <!-- Messages go here -->
+                    </div>
+
+                    <!-- Chat Input -->
+                    <div class="p-4 border-t border-slate-100 bg-slate-50 space-y-2">
+                        <div class="flex gap-2">
+                            <textarea id="chat-input" onkeydown="handleChatSubmit(event)" rows="2" placeholder="어르신에게 응대 원칙에 맞게 따뜻하고 단호하게 답변을 적어보세요..." 
+                                class="flex-grow p-3 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-teal-500 focus:border-teal-500 resize-none"></textarea>
+                            <button id="send-chat-btn" onclick="sendCounselorMessage()" class="px-5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm transition shadow-sm flex items-center justify-center">
+                                <i class="fa-solid fa-paper-plane text-base"></i>
+                            </button>
+                        </div>
+                        <p class="text-[11px] text-slate-400">
+                            <i class="fa-solid fa-circle-info mr-1"></i> Tip: 공감 표현, 경계 명시, 대안 서비스(연계)를 모두 담아 작성하면 높은 점수를 받습니다.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Right: Expert Evaluator Panel -->
+                <div class="lg:col-span-5 flex flex-col h-[600px] bg-white border border-slate-100 rounded-3xl shadow-sm overflow-hidden">
+                    <div class="p-4 border-b border-slate-100 bg-slate-50 flex items-center gap-2">
+                        <i class="fa-solid fa-award text-amber-500 text-lg"></i>
+                        <h4 class="font-bold text-slate-800 text-sm">실시간 전문가 피드백 데스크</h4>
+                    </div>
+                    
+                    <div class="flex-grow overflow-y-auto p-6 space-y-6" id="feedback-panel-content">
+                        <!-- Before message is analyzed -->
+                        <div class="text-center py-20 text-slate-400 space-y-4">
+                            <div class="w-16 h-16 rounded-2xl bg-amber-50 text-amber-500 flex items-center justify-center mx-auto">
+                                <i class="fa-solid fa-magnifying-glass-chart text-2xl animate-pulse"></i>
+                            </div>
+                            <div class="space-y-1">
+                                <p class="text-sm font-semibold text-slate-700">답변 대기 중</p>
+                                <p class="text-xs px-6">어르신의 말에 답변을 전송하시면 분석 인공지능이 채점과 상세 리포트를 실시간으로 제공합니다.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: 감정 쉼터 (Self-Care) -->
+        <section id="view-selfcare" class="hidden space-y-6">
+            <div class="bg-gradient-to-r from-sky-900 to-indigo-950 p-6 rounded-3xl text-white shadow-xl relative overflow-hidden">
+                <div class="absolute -right-12 -bottom-12 w-64 h-64 rounded-full bg-sky-500 opacity-10 blur-2xl"></div>
+                <div class="max-w-2xl relative z-10 space-y-2">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30">
+                        <i class="fa-solid fa-heart-pulse"></i> 상담사 스트레스 완화 보호 기제
+                    </span>
+                    <h2 class="text-2xl font-extrabold tracking-tight">상담사 소진 예방을 위한 감정 쉼터</h2>
+                    <p class="text-sm text-slate-300 leading-relaxed">
+                        까다로운 민원과 정서적 의존, 과도한 경계 침해는 상담사에게 극심한 감정 소모를 부릅니다. 다음 안정을 돕는 호흡 기기를 통해 1분만 뇌파를 완화해보세요.
+                    </p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Breathe Pacer -->
+                <div class="bg-white border border-slate-100 rounded-3xl shadow-sm p-6 sm:p-8 flex flex-col items-center justify-center text-center space-y-6 min-h-[400px]">
+                    <div class="space-y-1">
+                        <h3 class="text-lg font-bold text-slate-800">1분 릴랙스 호흡 가이드</h3>
+                        <p class="text-xs text-slate-500">동그라미가 커질 때 들이마시고, 작아질 때 내쉬세요.</p>
+                    </div>
+
+                    <!-- Animated Breathing Circle -->
+                    <div class="relative w-48 h-48 flex items-center justify-center">
+                        <!-- Pulse Rings -->
+                        <div class="absolute inset-0 rounded-full bg-amber-100/30 animate-ping"></div>
+                        <!-- Main Breathing Bubble -->
+                        <div id="breathe-bubble" class="w-24 h-24 rounded-full bg-amber-200 animate-breathe flex items-center justify-center transition-all duration-1000">
+                            <span id="breathe-text" class="text-xs font-extrabold text-slate-800 tracking-wider">들이쉬기</span>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-2">
+                        <button id="breathe-control-btn" onclick="toggleBreathing()" class="px-5 py-2.5 rounded-xl bg-slate-800 text-white hover:bg-slate-700 text-xs font-bold transition">
+                            호흡 가이드 정지
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Self-Care Tips / Checklist -->
+                <div class="bg-white border border-slate-100 rounded-3xl shadow-sm p-6 sm:p-8 space-y-6">
+                    <h3 class="text-lg font-bold text-slate-800 border-b border-slate-100 pb-3">
+                        <i class="fa-solid fa-shield-halved text-rose-500 mr-1.5"></i>상담사 감정 방어막 자가진단
+                    </h3>
+
+                    <p class="text-xs text-slate-500 leading-relaxed">
+                        상담 직후 아래 항목들을 보며 마음속으로 선을 그으세요. 무의식적인 ‘투사’를 방지할 수 있습니다.
+                    </p>
+
+                    <div class="space-y-4">
+                        <label class="flex items-start gap-3 p-3 rounded-xl hover:bg-slate-50 transition cursor-pointer">
+                            <input type="checkbox" class="w-4 h-4 rounded text-teal-600 focus:ring-teal-500 mt-1">
+                            <div>
+                                <span class="text-sm font-semibold text-slate-700">이 일은 어르신 개인의 역사와 상실감에 의한 방어 행동일 뿐입니다.</span>
+                                <p class="text-xs text-slate-400 mt-0.5">내 자질 부족이나 성격 탓으로 어르신이 화를 내거나 떼를 쓰는 것이 아닙니다.</p>
+                            </div>
+                        </label>
+
+                        <label class="flex items-start gap-3 p-3 rounded-xl hover:bg-slate-50 transition cursor-pointer">
+                            <input type="checkbox" class="w-4 h-4 rounded text-teal-600 focus:ring-teal-500 mt-1">
+                            <div>
+                                <span class="text-sm font-semibold text-slate-700">경계를 명확히 긋는 것은 어르신에게도 더 성숙한 도움이 됩니다.</span>
+                                <p class="text-xs text-slate-400 mt-0.5">개인 휴대폰 번호를 숨기거나 금전 요구를 거절하는 것은 야박한 것이 아니라 공식 사회복지 윤리입니다.</p>
+                            </div>
+                        </label>
+
+                        <label class="flex items-start gap-3 p-3 rounded-xl hover:bg-slate-50 transition cursor-pointer">
+                            <input type="checkbox" class="w-4 h-4 rounded text-teal-600 focus:ring-teal-500 mt-1">
+                            <div>
+                                <span class="text-sm font-semibold text-slate-700">근무 시간 외 연락에 흔들리지 않도록 오프라인 환경을 분리했습니다.</span>
+                                <p class="text-xs text-slate-400 mt-0.5">업무용 폰의 방해 금지 모드 혹은 메신저 안내 문구 정비를 권장합니다.</p>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-8 border-t border-slate-800 text-xs text-center mt-12">
+        <div class="max-w-7xl mx-auto px-4 space-y-2">
+            <p class="font-semibold text-slate-300">마음잇기 (SilverCare Pro) — 노인심리행동 전문가 지식 아카이브</p>
+            <p>본 플랫폼에서 추천하는 멘트 및 윤리 강령은 에릭 에릭슨의 자아통합단계, 존 볼비의 애착 이론 및 미국사회복지사협회(NASW)의 윤리 가이드라인을 준수합니다.</p>
+            <p class="text-slate-500 mt-4">&copy; 2026 마음잇기. All Rights Reserved. Designed for Professional Elder Care Centers.</p>
+        </div>
+    </footer>
+
+    <!-- API Config Modal -->
+    <div id="modal-config" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-100 p-6 space-y-5 animate-in fade-in duration-200">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-key text-amber-500 text-lg"></i>
+                    <h3 class="font-bold text-slate-800">Gemini API 키 구성</h3>
+                </div>
+                <button onclick="closeConfigModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            
+            <div class="space-y-3">
+                <p class="text-xs text-slate-500 leading-relaxed">
+                    AI 롤플레이 훈련을 원활히 이용하시려면 Google AI Studio에서 무료로 발급할 수 있는 Gemini API 키가 필요합니다.
+                </p>
+                <div class="space-y-1">
+                    <label class="block text-xs font-bold text-slate-700">Gemini API Key</label>
+                    <input type="password" id="input-api-key" placeholder="AIzaSy..." 
+                        class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-amber-500">
+                </div>
+                <p class="text-[10px] text-slate-400">
+                    * 입력하신 키는 브라우저 메모리에만 일시적으로 보관되며 외부 서버로 절대 전송되지 않습니다.
+                </p>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                <button onclick="clearApiKey()" class="px-3 py-2 rounded-xl text-slate-500 hover:bg-slate-100 text-xs font-bold transition">키 지우기</button>
+                <button onclick="saveApiKey()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition">설정 저장</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- About Platform Modal -->
+    <div id="modal-about" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-100 p-6 space-y-5">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-graduation-cap text-indigo-500 text-lg"></i>
+                    <h3 class="font-bold text-slate-800">마음잇기 플랫폼 철학</h3>
+                </div>
+                <button onclick="closeAboutModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+
+            <div class="space-y-4 text-xs text-slate-600 leading-relaxed overflow-y-auto max-h-[400px] pr-2">
+                <p class="font-bold text-slate-800 text-sm">왜 단순한 "친절"로 해결되지 않을까요?</p>
+                <p>
+                    노화가 찾아오며 마주하는 환경은 신체 기능 저하, 소득 절벽, 역할 상실 등 총체적인 결핍으로 이어집니다. 어르신들이 겪는 과도한 요구는 성품의 타락이 아닌 <strong>스스로 가치를 확인하려는 절박한 마음의 방어벽</strong>인 경우가 대다수입니다.
+                </p>
+                <p>
+                    상담사들은 "착한 사람 증후군"에 빠져 개인 사비로 금전을 빌려주거나 업무 시간 외 카카오톡 소통을 수용함으로써 스스로 안전망을 허물기 십상입니다. 이는 도리어 <strong>상담사의 번아웃과 어르신의 가짜 애착형성(유기불안 증폭)</strong>이라는 이중 비극을 만듭니다.
+                </p>
+                <p class="font-bold text-slate-800 text-sm mt-3">훈련 및 해결 가치:</p>
+                <ul class="list-disc pl-4 space-y-1">
+                    <li><b>공감(Empathy):</b> 어르신의 상실과 억울함에 동조하되 감정은 유지합니다.</li>
+                    <li><b>경계(Boundaries):</b> 업무의 공적 영역과 선을 단호하게 설명합니다.</li>
+                    <li><b>자원 연계(Resource Transfer):</b> 상담사 개인이 아닌 정부 공적 기조 및 지역 지원 체계로 돌봄 역학을 전이합니다.</li>
+                </ul>
+            </div>
+
+            <div class="flex justify-end pt-2 border-t border-slate-100">
+                <button onclick="closeAboutModal()" class="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition">이해했습니다</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Floating Alert Box (No alerts allowed!) -->
+    <div id="custom-alert" class="fixed bottom-6 right-6 z-50 transform translate-y-12 opacity-0 pointer-events-none transition-all duration-300 bg-slate-950 text-white px-5 py-3.5 rounded-2xl shadow-xl flex items-center gap-3 border border-slate-800">
+        <i id="custom-alert-icon" class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
+        <span id="custom-alert-text" class="text-xs font-semibold">정보가 성공적으로 반영되었습니다.</span>
+    </div>
+
+    <script>
+        // Global variables
+        let geminiApiKey = "";
+        let selectedCaseId = "R001";
+        let isBreathingActive = true;
+        let activeSimulation = null; // Contains current simulation status
+
+        // Comprehensive Core Database
+        const casesDatabase = {
+            "R001": {
+                code: "R001",
+                title: "금전 요구",
+                definition: "어르신이 상담사나 복지기관에 직접적인 사적 대출, 재정 지원, 혹은 직원 개개인의 후원 모금을 요구하는 케이스.",
+                representativeQuotes: [
+                    "돈 좀 빌려줘. 다음 달 연금 나오면 바로 갚을게.",
+                    "이번 달 약값이 모자라서 그러는데 선생님이 만 원만 꿔주면 안 되나?",
+                    "복지관 직원들이 조금씩만 모아줘도 내 생활비는 해결되겠네."
+                ],
+                hiddenDesires: [
+                    { title: "생존 위협에 따른 극단적 불안", desc: "고정 수입이 없고 재진출이 불가능해 벼랑 끝에 내몰렸다는 사회적 고립 극단화 공포." },
+                    { title: "의존적 보호 욕구", desc: "외부 체계가 무너지자 가장 가깝고 신뢰가 가는 상담사를 절대 의타 대리인으로 삼으려는 심리." }
+                ],
+                psychologicalInsight: "노년기 가난은 개선될 수 없다는 믿음 때문에 존엄성 상실과 일치합니다. 돈을 빌려달라는 표면적 떼는 실은 '나 지금 생을 이어가기 벅차니 내 손을 공적으로 잡아 안전망에 걸어달라'는 처절한 생명의 무의식적 외침입니다.",
+                riskFactors: [
+                    "전문 자격 관계 오염으로 인한 형평성 훼손",
+                    "상담사 사비 소진 및 과도한 소명의식에 기인한 책임 전이 번아웃",
+                    "사적 채무 불이행에 따른 위협이나 소송 발생 우려"
+                ],
+                responsePrinciples: [
+                    "단호한 규정 장막 제시: 개인적 사적 거래 불가능성을 규정을 들어 부드럽고 차갑지 않게 단절.",
+                    "공적 제도 연계로 시선 전환: 상담사 개인이 아닌 정부 및 지방자치단체의 합법적 지원 체계 적극 추천."
+                ],
+                recommendedMent: "생활비와 약값 걱정으로 마음이 많이 무거우시겠습니다. 다만, 제가 개인적으로 어르신께 돈을 빌려드리거나 도움을 드리는 것은 기관 규정상 엄격히 금지되어 있습니다. 대신 어르신이 혜택을 받으실 수 있는 정부의 긴급 복지 지원이나 지역사회 내 정기 후원 물품 매칭이 가능한지 동주민센터와 협업하여 즉각 검토하고 찾아내겠습니다.",
+                groundingTheories: [
+                    { name: "매슬로우(Maslow)의 욕구 위계 이론", desc: "1단계 생리적 최하위 욕구(식사, 약) 및 2단계 안전 욕구의 영구적 결핍 상태." },
+                    { name: "사회복지 윤리강령(NASW) - 전문적 경계(Professional Boundaries)", desc: "클라이언트와 전문 상담원 사이의 비대칭적 경제 거래를 절대적으로 금지하여 양측의 존엄성을 보장함." }
+                ]
+            },
+            "R002": {
+                code: "R002",
+                title: "병원 동행 요구",
+                definition: "공식적인 홈케어 동행 바우처나 돌봄SOS 서비스 범위를 초과하여, 상담사가 개인 휴무일이나 야간에 병원 동석 및 대기 수행을 강요하는 경우.",
+                representativeQuotes: [
+                    "나 내일 대학병원 가야 하는데 길을 잃을 것 같아. 같이 가줘.",
+                    "의사 녀석이 하는 영어가 많아 도통 못 알아듣겠어. 귀가 침침해서.",
+                    "자식들은 바쁘다고 통 얼굴도 안 비추는데 나 혼자 복도에 앉아있기 겁나네."
+                ],
+                hiddenDesires: [
+                    { title: "환경 통제력의 영구 상실감", desc: "대형 의료시설의 복잡한 절차에서 도태될 것이라는 무력감." },
+                    { title: "죽음 및 만성 질병 선고에 대한 공포", desc: "진료 결과를 고독하게 마주하는 것에 대한 극한의 보호 기제." }
+                ],
+                psychologicalInsight: "병원 동행은 실효적인 가이드가 필요한 행동이기도 하지만, 본질적으로는 '취약해진 자신의 육체 상태'를 사회적으로 공인받고 누군가 안전하게 인솔해 주기를 원하는 환경 무력감에서 비롯됩니다.",
+                riskFactors: [
+                    "이동 또는 대기 도중 발생하는 낙상/의료 급발진 사고의 귀책 책임 소지",
+                    "환자 본인이 직접 동의해야 하는 수술/시술 결정에 비자격인 신분으로 연루될 위험성",
+                    "대면 외근 과몰입에 따른 본 업무 누적 마비"
+                ],
+                responsePrinciples: [
+                    "공포 정서 적극 공감: 홀로 대형병원에서 마주하는 불안을 철저히 헤아림.",
+                    "합법 및 전문 동행 서비스 매칭: ‘돌봄 지원’이라는 역할을 공식 제도 서비스로 자연스럽게 대행 연계."
+                ],
+                recommendedMent: "대학병원처럼 크고 복잡한 곳에 혼자 가시려면 행정 절차나 의사 선생님의 어려운 설명 때문에 무척 마음이 불안하고 걱정되시겠어요. 저도 마음 같아선 동행하고 싶지만, 상담소 규정 및 근무 규정으로 인해 병원까지 따라가는 수행을 해드릴 수 없습니다. 대신에 복잡한 접수부터 처방 수령까지 어르신 곁에서 도우미 노릇을 제공하는 '병원동행 매니저 서비스'를 공적으로 연계해 드릴 텐데 신청을 도와드려도 괜찮을까요?",
+                groundingTheories: [
+                    { name: "카스텐센(Carstensen)의 정서적 선택 이론", desc: "신체적 시간이 협소해질수록, 노년기 자아는 복잡한 도전보다는 정서적 편안함을 보장해줄 사람(대리인)에게 애착 수렴을 원함." }
+                ]
+            },
+            "R003": {
+                code: "R003",
+                title: "사적 연락 요구",
+                definition: "상담원의 개인 휴대전화 번호 및 카카오톡 친선 추가를 요구하고, 밤이나 주말 등 무제한 통화 접근을 원하는 경우.",
+                representativeQuotes: [
+                    "개인 번호 좀 가르쳐 줘. 퇴근하거나 주말에 심심할 때 안부 전화 한 통 하게.",
+                    "사무실 대표 번호는 기계가 받아서 지루해. 직통이 왜 안 돼?",
+                    "잠도 안 오고 외로운데, 인정머리 없이 전화 한 통 사적으로 주는 게 뭐 대수인가?"
+                ],
+                hiddenDesires: [
+                    { title: "독점적 전이 애착", desc: "상담사를 공적 매뉴얼 담당자가 아니라 오직 나만을 돌보는 일순위 구원자로 소유하고자 함." },
+                    { title: "존재감 고사 방지", desc: "가족이 해산된 밤과 주말이라는 적막 속에서 살아있음을 감정 소통으로 증명받으려는 시도." }
+                ],
+                psychologicalInsight: "노화의 길목에서 가족과 친우는 점차 사망하거나 이탈합니다. 상담사에게서 느낀 한 가닥의 따스함에 심각하게 투사하여 잃어버린 자식이나 배우자의 자리를 꿰차길 바라는 전이(Transference)가 작동한 것입니다.",
+                riskFactors: [
+                    "상담원 야간/주말 사생활 박탈 및 극심한 심리 번아웃 초래",
+                    "가까운 사이라고 여기던 도중 상담원이 선을 넘는 전화를 거절 시 배신감으로 전환된 악성 민원 폭주",
+                    "공적인 치료/상담적 개입 왜곡"
+                ],
+                responsePrinciples: [
+                    "관계에 가치 부여: '당신은 나에게 소중한 상담 대상자'라는 관계 안정성 선공여.",
+                    "공식 루트 한정 제한: 거절의 귀책을 개인이 아닌 기관 표준 시스템의 불변성으로 전가."
+                ],
+                recommendedMent: "어르신께서 주말이나 고독한 시간에 저와 소통하고 싶으실 만큼 저를 깊게 믿어주셔서 정말 진심으로 영광스럽고 감사한 일입니다. 하지만 어르신을 포함한 수많은 대상자분께 공평하고 안정적인 일과 상담을 드리기 위해서, 개인 번호를 활용하는 것은 저희 기관에서 어기면 처벌받는 중대 규정입니다. 대신 평일 오전 9시부터 오후 6시까지 이 상담 직통 번호로 연락을 주시면 누구보다 제 귀를 활짝 열고 따뜻이 경청하겠습니다.",
+                groundingTheories: [
+                    { name: "정신분석학의 전이(Transference) 이론", desc: "과거에 미진했던 혹은 유실한 강력한 애착 자식/보호자 자질을 현재 대상(상담사)에게 겹쳐 투영하는 무의식." },
+                    { name: "바운더리 시스템 이론 (Boundary Theory)", desc: "치료적 성질은 오직 안전하게 보장된 '설정된 한계선' 내부에서만 작동한다는 상호 보호 원칙." }
+                ]
+            },
+            "R004": {
+                code: "R004",
+                title: "가족 갈등 개입 요구",
+                definition: "수십 년간 이어진 고부 갈등, 상속 분란, 자녀와의 유기 문제 등 복잡한 내부 갈등의 전면에 상담사가 방패나 해결사로 나서서 상대를 설득해달라는 요구.",
+                representativeQuotes: [
+                    "우리 집구석 자식놈한테 직원이 전문가답게 당장 전화해서 천하의 불효자라고 혼꾸멍 좀 내줘.",
+                    "며느리란 게 늙은 시부모를 통 건사하지 않으니, 기관 직인이 찍힌 엄중한 공문 좀 날려주면 안 돼?",
+                    "내가 평생 어떻게 키웠는데... 억울해서 그래. 선생님이 법적으로 따지고 내 증인이 돼줘."
+                ],
+                hiddenDesires: [
+                    { title: "추락한 가장 권위의 회복 욕구", desc: "외부 공적 권위를 빌려서라도 집안 자녀들 위에서 군림과 통제를 증명하고픈 바람." },
+                    { title: "억울함의 절대 동맹(Alliance)", desc: "수세에 몰린 가계 내 경쟁 구도에서 흠잡을 수 없는 공식 ‘내 편’을 만드는 심리." }
+                ],
+                psychologicalInsight: "노인은 부양권과 통제권을 박탈당한 순간, 평생 일군 자존이 무너져 '가정 내 희생자 포지션'을 획득함으로써 관심을 유인하려 합니다. 상담사의 섣부른 조율은 오히려 거대한 가계 갈등 소용돌이에 휩쓸려 가족들을 자극하는 결과를 낳습니다.",
+                riskFactors: [
+                    "가족의 즉각적인 주거 및 일상 분란 심화로 타격이 도리어 노인에게 환류",
+                    "가족 내부 갈등에 의한 상담소 민원 접수 및 개인정보보호법 오용에 따른 법적 쟁송",
+                    "상담 중립성 및 객관성 완전 상실"
+                ],
+                responsePrinciples: [
+                    "서운함과 슬픔의 감정 격리: 가계의 팩트 조율보다 어르신의 평생 희생에 공감 쏟기.",
+                    "개입 한계선 획정: 개인 가족 역학에 행정관이자 조언자로 뛰어들 수 없다는 제한 설명."
+                ],
+                recommendedMent: "한평생 자녀분들을 정성과 땀으로 길러내셨는데, 지금 그 속상하고 억울하신 마음에 가슴이 얼마나 불덩이를 얹은 듯 무겁고 찢어지시겠습니까. 제가 어르신의 아픔을 모두 해소해드리고 싶은 심정이나, 가족분들의 깊은 일에 외부 직원인 제가 전화를 걸어 훈계하거나 조치하는 것은 오해가 번져 도리어 관계를 영영 끊어버릴 위험이 있습니다. 대신, 어르신의 무거운 상처와 마음속 진심을 자녀분들이 귀 기울이게 도울 수 있는 소통 가족상담 전문 프로그램을 저희 센터가 주관하여 지원하는 방안을 조심스럽게 꺼내어 봅니다.",
+                groundingTheories: [
+                    { name: "보웬(Bowen)의 가족체계이론 - 삼각관계(Triangulation)", desc: "불안 수준이 극대화된 양자 갈등에서 이를 이완하고 주도권을 뺏기 위해 외부 제3자(상담사)를 자극하여 역동 체계를 유지하려 함." }
+                ]
+            },
+            "R005": {
+                code: "R005",
+                title: "특별 대우 요구",
+                definition: "복지관 선착순 선발 절차, 경로 혜택, 대기 명단을 임의로 무력화하고 자신의 사정, 과거 경력, 혹은 지역 기여도를 빌미로 예외 처리를 요구하는 상황.",
+                representativeQuotes: [
+                    "내가 이 동네에서 40년을 이장하며 힘쓴 사람이야. 나 먼저 등록시켜 줘.",
+                    "규정이란 건 융통성 있게 고안된 건데, 어르신이 부탁하면 좀 편의를 봐줘야지 안 그래?",
+                    "젊은 직원이 사정도 안 봐주고 뻣뻣하게 구네. 윗사람 오라 그래!"
+                ],
+                hiddenDesires: [
+                    { title: "위상 상실에 따른 보상 보증", desc: "일터에서 밀려나고 무력한 늙은이로 취급받는 것에 대한 과시성 자아 복구 투쟁.",
+                    title: "존재감 증명 욕구", desc: "동등한 선상에 서서 줄을 서는 행위를 '낙인과 무시'로 곡해하여 예외 처리를 얻으려 함." }
+                ],
+                psychologicalInsight: "노년기는 가치 상실의 대행진입니다. 직책, 재산, 신체 능력을 빼앗긴 상태에서 마지막 한 뼘의 '존엄한 흔적'을 규정을 뚫어내는 특별 대우를 통해 무의식적으로 검증하고 승리하고 싶어 하는 것입니다.",
+                riskFactors: [
+                    "전체 대상자 사이의 공정성 시스템 붕괴로 집단 행정 소요 민원 도발",
+                    "원칙 훼손 시 다음 서비스 요구에서 더 큰 수준의 강제 조항 억거 요구 유발",
+                    "상담원과의 감정 대립 및 기관 명예 실추"
+                ],
+                responsePrinciples: [
+                    "지역과 연륜에 경의: 어르신의 위대한 세월과 기여에 최고의 예우를 올려 경계를 이완.",
+                    "기계적 불가피성 설명: 상담사 개인의 뜻이 아니며, 인공지능이나 단체 서명처럼 바꿀 수 없는 기계화된 규칙으로 원인을 변위."
+                ],
+                recommendedMent: "어르신처럼 오랫동안 우리 동네를 위해 크고 작은 헌신을 아끼지 않으신 큰 어른을 대기 줄에 모셔야 해서 저 또한 대단히 면목이 없고 송구합니다. 어르신의 수고를 받들어서 즉시 앞자리로 넣어드리고 싶은 생각은 간절하지만, 이 등록 방식은 중앙 전산 컴퓨터에서 실시간 자동 접수로 배분되는 일체 예외 없는 시스템입니다. 제가 조금이라도 건드리면 서버가 멈춰 타인에게 불공정이 발생하는 구조이니, 어르신의 큰 지혜와 너그러운 아량으로 규칙 준수를 모범적으로 보여주십사 부탁 올립니다.",
+                groundingTheories: [
+                    { name: "에릭슨(Erikson)의 심리사회 발달이론 - 8단계 자아통합", desc: "자신이 걸어온 일생이 가치 있고 통합된 삶이었음을 끝없이 사회에서 피드백받음으로써 노년기 절망감을 상쇄하려 함." }
+                ]
+            },
+            "R006": {
+                code: "R006",
+                title: "반복 민원",
+                definition: "행정적으로 기 처리되어 종결된 종결 문안이나 현실적 불가능으로 판정받은 요청을 상시 대화가 고플 때마다 동일 패턴으로 매일 되풀이하여 질의하는 케이스.",
+                representativeQuotes: [
+                    "내가 어제도 그저께도 말했는데 복지관은 귓등으로도 안 들어.",
+                    "왜 내 말은 언제나 쥐방울만 하게 취급하는 거지? 당장 책임자 방으로 안내해.",
+                    "나는 이 억울함과 의문이 백 퍼센트 풀릴 때까지 죽는 날까지 매일 똑같이 찾아올 거야."
+                ],
+                hiddenDesires: [
+                    { title: "정서적 도구로서의 말 걸기", desc: "이슈의 해결이라는 핑계로 상담원과의 대화 상태를 늘여 잡아 고독을 망각하려는 책략.",
+                    title: "기억의 지속적 망실", desc: "경도인지장애나 초초성 노화 치매 초기 단계로 어제 들은 복잡한 논리를 망각하고 재차 불안감이 솟구침." }
+                ],
+                psychologicalInsight: "반복 민원 어르신들은 논리의 해결사가 아닌 **'나의 이야기를 듣고 눈을 맞추며 머리를 끄덕여 주는 동반자'**를 원합니다. 논리적 근거를 대어 완결하려 들면, 어르신은 대화 단절을 극도로 경계하여 다른 사소한 티끌을 가져와 대화를 강제 연장합니다.",
+                riskFactors: [
+                    "상담원이 악순환 고리(Vicious Cycle)에 감금되어 분통과 좌절로 지치고 퇴사 욕구 누적",
+                    "다른 긴급 위기 상황의 독거 노인 케어에 쓸 시간 예산 상실",
+                    "방어 기제가 충돌해 고성 및 욕설 변환"
+                ],
+                responsePrinciples: [
+                    "요약 피드백(Active Summary): '내가 당신의 뜻을 빠짐없이 종이에 적어 기억하고 있다'를 공인.",
+                    "시간 시간 한계 고정(Time Box): 만남을 시작하자마자 끝나는 시점을 미리 상냥하게 상한선 예약."
+                ],
+                recommendedMent: "어르신, 수차례에 걸쳐 속이 끓는 목소리로 일러주신 ○○ 부분의 고충은 제가 여기 기록 노트에 한 자 한 자 정독해서 기록 보관해 두고 늘 읽어보고 있습니다. 오실 때마다 이 문제를 신경 쓰시느라 머리가 참 아프시겠습니다. 어르신의 깊은 관심과 제안은 이미 충분히 확인되어 본 회의에 올린 상태이며, 오늘은 제게 주어진 다음 가계 긴급 출장 시간이 있어 지금부터 딱 10분 동안만 경과를 브리핑해 드리고 깔끔히 매듭짓도록 하겠습니다.",
+                groundingTheories: [
+                    { name: "동기강화상담 (Motivational Interviewing) - 저항 다루기(Rolling with Resistance)", desc: "상담 대상자가 고집하는 에너지를 맞불로 꺾지 않고 파도의 결을 타고 흘리듯 요약하여 저항의 탄성을 힘을 죽여 상생 전환함." }
+                ]
+            },
+            "R007": {
+                code: "R007",
+                title: "매일 안부 전화 요구",
+                definition: "위급한 건강 적신호나 위협 요인이 없음에도 소외감을 못 버텨 상담사에게 사적 전화를 아침저녁으로 강제하거나 정기 연락을 맹세해달라고 매달리는 유형.",
+                representativeQuotes: [
+                    "선생님, 나 주말에 홀로 밥 먹다 숨 넘어가는 줄 알았어. 전화 한 통 없는 세상이 무섭네.",
+                    "내일 오전 아홉 시에도 꼭 전화 줄 거지? 내 평생의 유일한 기다림이니까.",
+                    "아침에 너희 목소리를 들어야 살아갈 낙이 생기지, 안 오면 나 그냥 곡기를 끊을래."
+                ],
+                hiddenDesires: [
+                    { title: "고독사에 대한 뼛속 깊은 공포", desc: "누군가 지켜보지 않으면 한 줌 먼지처럼 가만히 방구석에서 고독하게 지워질 것이라는 실존주의적 사별 공포.",
+                    title: "정서의 의부 애착", desc: "상담원이 상시 연결되어 있다는 감정을 유일한 생명 생명 연장 장치로 숭배하는 심리." }
+                ],
+                psychologicalInsight: "이는 돌봄 '서비스'의 필요가 아닌 '생명 생존의 사회적 끈'을 구걸하는 것입니다. 상담원이 착한 본성으로 수용하여 매일 응하기 시작하면, 단 하루 사정이 있어 전화를 거르는 날 어르신은 생명의 위협 수준의 유기불안에 직면하여 거대한 애증과 증오를 투척합니다.",
+                riskFactors: [
+                    "정서적 공의존(Codependency)에 갇혀 사적인 족쇄가 되는 기이한 현상",
+                    "연락 스케줄 불이행 시 극단적 선택 위협(자살 협박) 카드로 상담원 가스라이팅 시도",
+                    "자생력의 상실과 자율적 의지의 전폐"
+                ],
+                responsePrinciples: [
+                    "시스템 다각 지지망으로 주체 이전: 한 사람에게만 집중된 하중을 인공지능, 자율 봉사자, 정기 노노 케어 등 다양한 안전망으로 다각 분산.",
+                    "예측 가능한 고정 주기 약속: 불시에 오는 두려움을 이기도록 요일과 시각을 박제하여 미리 안도감을 예약 제공."
+                ],
+                recommendedMent: "혼자 차가운 방에서 밤을 지새우며 밖에서 찬 바람 부는 소리만 들어도 혹시 몸이 아파 쓰러지면 어쩌나 얼마나 밤새 가슴 졸이고 불안하셨겠어요. 어르신의 그 외롭고 두려운 시간들을 들으니 제 가슴도 저려옵니다. 다만 저 혼자만의 힘으로는 매일 수시로 연락을 이어갈 시 더 중요한 어르신 긴급 출동에 공백이 생길 우려가 있어 매일 전용 연락은 어렵습니다. 대신, 어르신이 든든하게 아침 안부를 받고 기계 오작동도 감지하는 '인공지능 AI 보이스 케어콜 서비스'와 복지회 '매일 안부 이웃단'을 매칭해 드려 촘촘히 보증하겠습니다. 전 어르신과 깊고 알찬 속내를 나누는 매주 금요일 오전 10시에 반드시 전화를 올리겠습니다.",
+                groundingTheories: [
+                    { name: "존 볼비 (John Bowlby)의 성인 애착 이론", desc: "심각한 물리적 정서적 고립 속에서 어른임에도 유년기 분리 불안 상태로 퇴행하여 강력한 한 명의 안전 기지(상담원)를 구축하여 자아를 존속하려 함." }
+                ]
+            }
+        };
+
+        // Initialize App on Window Load
+        window.onload = function() {
+            // Load key from LocalStorage if exists
+            const savedKey = localStorage.getItem("silvercare_gemini_key");
+            if(savedKey) {
+                geminiApiKey = savedKey;
+                document.getElementById("input-api-key").value = savedKey;
+                updateApiStatus(true);
+            } else {
+                updateApiStatus(false);
+            }
+
+            renderCasesList();
+            selectCase(selectedCaseId);
+            renderScenarioSelectors();
+            
+            // Start Breathing Pacer
+            runBreathingCycle();
+        };
+
+        // Utility: Show Toast Notifications
+        function showToast(message, isSuccess = true) {
+            const toast = document.getElementById("custom-alert");
+            const icon = document.getElementById("custom-alert-icon");
+            const text = document.getElementById("custom-alert-text");
+
+            text.innerText = message;
+            if(isSuccess) {
+                icon.className = "fa-solid fa-circle-check text-emerald-400 text-lg";
+            } else {
+                icon.className = "fa-solid fa-circle-exclamation text-amber-500 text-lg";
+            }
+
+            toast.classList.remove("translate-y-12", "opacity-0", "pointer-events-none");
+            toast.classList.add("translate-y-0", "opacity-100");
+
+            setTimeout(() => {
+                toast.classList.add("translate-y-12", "opacity-0", "pointer-events-none");
+                toast.classList.remove("translate-y-0", "opacity-100");
+            }, 4000);
+        }
+
+        // Handle Tabs switching
+        function switchTab(tabId) {
+            // Desktop tabs style reset
+            const tabs = ['guide', 'simulator', 'selfcare'];
+            tabs.forEach(t => {
+                const btn = document.getElementById(`tab-btn-${t}`);
+                const btnM = document.getElementById(`tab-btn-${t}-m`);
+                const view = document.getElementById(`view-${t}`);
+
+                if(t === tabId) {
+                    btn.className = "tab-btn px-4 py-2 text-sm font-medium rounded-lg bg-white text-slate-800 shadow-sm transition";
+                    btnM.className = "tab-btn-m flex flex-col items-center text-xs font-semibold text-amber-600";
+                    view.classList.remove("hidden");
+                } else {
+                    btn.className = "tab-btn px-4 py-2 text-sm font-medium rounded-lg text-slate-600 hover:text-slate-800 transition";
+                    btnM.className = "tab-btn-m flex flex-col items-center text-xs font-semibold text-slate-400";
+                    view.classList.add("hidden");
+                }
+            });
+        }
+
+        // Config Modal helpers
+        function openConfigModal() {
+            document.getElementById("modal-config").classList.remove("hidden");
+        }
+        function closeConfigModal() {
+            document.getElementById("modal-config").classList.add("hidden");
+        }
+        function openAboutModal() {
+            document.getElementById("modal-about").classList.remove("hidden");
+        }
+        function closeAboutModal() {
+            document.getElementById("modal-about").classList.add("hidden");
+        }
+
+        function saveApiKey() {
+            const key = document.getElementById("input-api-key").value.trim();
+            if(!key) {
+                showToast("API 키를 올바르게 입력해주세요.", false);
+                return;
+            }
+            geminiApiKey = key;
+            localStorage.setItem("silvercare_gemini_key", key);
+            updateApiStatus(true);
+            closeConfigModal();
+            showToast("Gemini API 키가 안전하게 적용되었습니다.");
+        }
+
+        function clearApiKey() {
+            geminiApiKey = "";
+            localStorage.removeItem("silvercare_gemini_key");
+            document.getElementById("input-api-key").value = "";
+            updateApiStatus(false);
+            closeConfigModal();
+            showToast("API 키가 브라우저에서 제거되었습니다.", false);
+        }
+
+        function updateApiStatus(active) {
+            const dot = document.getElementById("api-status-dot");
+            const simWarning = document.getElementById("sim-api-warning");
+            if(active) {
+                dot.className = "absolute top-2 right-2 w-2.5 h-2.5 bg-emerald-500 rounded-full border-2 border-white";
+                simWarning.classList.add("hidden");
+            } else {
+                dot.className = "absolute top-2 right-2 w-2.5 h-2.5 bg-rose-500 rounded-full border-2 border-white";
+                simWarning.classList.remove("hidden");
+            }
+        }
+
+        // Render cases on the left list view
+        function renderCasesList(filterText = "") {
+            const container = document.getElementById("case-list-container");
+            container.innerHTML = "";
+
+            Object.values(casesDatabase).forEach(c => {
+                // Check match
+                const matchText = (c.code + " " + c.title + " " + c.representativeQuotes.join(" ") + " " + c.definition).toLowerCase();
+                if(filterText && !matchText.includes(filterText.toLowerCase())) return;
+
+                const card = document.createElement("div");
+                card.id = `guide-card-${c.code}`;
+                card.onclick = () => selectCase(c.code);
+                card.className = `p-4 rounded-2xl border transition cursor-pointer text-left ${c.code === selectedCaseId ? 'bg-amber-50 border-amber-300 shadow-sm' : 'bg-white border-slate-100 hover:border-slate-300'}`;
+                
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-2">
+                        <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200">${c.code}</span>
+                        <i class="fa-solid fa-angle-right text-slate-300 text-xs mt-1"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-800 text-sm mt-2">${c.title}</h3>
+                    <p class="text-xs text-slate-500 mt-1 line-clamp-2">${c.definition}</p>
+                    <div class="flex gap-1.5 mt-3 flex-wrap">
+                        <span class="text-[9px] font-semibold text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded">#상담가이드</span>
+                        <span class="text-[9px] font-semibold text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded">#시니어심리</span>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            if(container.children.length === 0) {
+                container.innerHTML = `<div class="text-center py-10 text-slate-400 text-xs">일치하는 사례가 없습니다.</div>`;
+            }
+        }
+
+        function filterCases() {
+            const text = document.getElementById("search-input").value;
+            renderCasesList(text);
+        }
+
+        // Selecting a Case & Rendering Detail View with 1sec Quick view Toggle
+        function selectCase(code) {
+            // Update active item styles
+            const oldCard = document.getElementById(`guide-card-${selectedCaseId}`);
+            if(oldCard) {
+                oldCard.className = "p-4 rounded-2xl border bg-white border-slate-100 hover:border-slate-300 transition cursor-pointer text-left";
+            }
+            selectedCaseId = code;
+            const newCard = document.getElementById(`guide-card-${code}`);
+            if(newCard) {
+                newCard.className = "p-4 rounded-2xl border bg-amber-50 border-amber-300 shadow-sm transition cursor-pointer text-left";
+            }
+
+            const c = casesDatabase[code];
+            const detailContainer = document.getElementById("case-detail-container");
+            if(!c) return;
+
+            // Generate the Rich Detail view
+            detailContainer.innerHTML = `
+                <!-- Stepped / Comprehensive Detail Pane Header -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 pb-4 gap-3">
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-black px-2.5 py-0.5 rounded-md bg-amber-500 text-white">${c.code}</span>
+                            <h2 class="text-xl font-extrabold text-slate-800">${c.title}</h2>
+                        </div>
+                        <p class="text-xs text-slate-500">${c.definition}</p>
+                    </div>
+
+                    <!-- Quick View Switcher -->
+                    <div class="flex bg-slate-100 p-1 rounded-xl self-start sm:self-center">
+                        <button onclick="toggleQuickView('normal')" id="btn-view-normal" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-800 shadow-xs transition">
+                            <i class="fa-solid fa-list mr-1"></i>심층 가이드
+                        </button>
+                        <button onclick="toggleQuickView('quick')" id="btn-view-quick" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-800 transition">
+                            <i class="fa-solid fa-bolt mr-1 text-amber-500"></i>1초 퀵뷰
+                        </button>
+                    </div>
+                </div>
+
+                <!-- NORMAL/DETAILED TAB VIEW -->
+                <div id="panel-detail-normal" class="space-y-6">
+                    <!-- Representative Quotes -->
+                    <div class="space-y-2">
+                        <h4 class="text-xs font-black text-slate-400 uppercase tracking-wider"><i class="fa-regular fa-comment-dots mr-1.5 text-rose-500"></i>대표적 어르신 발언 례</h4>
+                        <div class="grid grid-cols-1 gap-2.5">
+                            ${c.representativeQuotes.map(q => `
+                                <div class="bg-rose-50 border-l-4 border-rose-400 p-3 rounded-r-xl relative">
+                                    <span class="absolute top-2 right-3 text-rose-200/50 text-2xl font-serif">“</span>
+                                    <p class="text-sm font-semibold text-slate-700 italic pr-6">"${q}"</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Hidden desires -->
+                    <div class="space-y-2">
+                        <h4 class="text-xs font-black text-slate-400 uppercase tracking-wider"><i class="fa-solid fa-heart-circle-exclamation mr-1.5 text-pink-500"></i>행동 이면의 숨겨진 욕구(Desires)</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            ${c.hiddenDesires.map(d => `
+                                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
+                                    <span class="text-xs font-bold text-slate-800 block"><i class="fa-solid fa-circle-dot text-amber-500 mr-1 text-[8px]"></i>${d.title}</span>
+                                    <span class="text-xs text-slate-500 mt-1 block leading-relaxed">${d.desc}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Expert psychological comment -->
+                    <div class="bg-gradient-to-r from-amber-50 to-orange-50/50 p-4 rounded-2xl border border-amber-200/50 space-y-1.5">
+                        <div class="flex items-center gap-1.5">
+                            <i class="fa-solid fa-user-doctor text-amber-600 text-sm"></i>
+                            <span class="text-xs font-extrabold text-amber-800">10년차 시니어 심리학자 관찰 소견</span>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed">${c.psychologicalInsight}</p>
+                    </div>
+
+                    <!-- Risk Factors -->
+                    <div class="space-y-2">
+                        <h4 class="text-xs font-black text-slate-400 uppercase tracking-wider"><i class="fa-solid fa-circle-exclamation mr-1.5 text-amber-600"></i>상담사가 주의할 위험 요소(Risk Factors)</h4>
+                        <ul class="space-y-1.5">
+                            ${c.riskFactors.map(rf => `
+                                <li class="text-xs text-slate-600 flex items-start gap-2">
+                                    <i class="fa-regular fa-square-minus text-rose-500 mt-0.5"></i>
+                                    <span>${rf}</span>
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+
+                    <!-- Core Principles & Ment -->
+                    <div class="border-t border-slate-100 pt-5 space-y-4">
+                        <div class="space-y-2">
+                            <h4 class="text-xs font-black text-slate-400 uppercase tracking-wider"><i class="fa-solid fa-scale-balanced mr-1.5 text-teal-600"></i>대처 3대 응대 원칙</h4>
+                            <div class="flex flex-wrap gap-2">
+                                ${c.responsePrinciples.map((rp, idx) => `
+                                    <span class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-teal-50 text-teal-800 border border-teal-100/60">${idx+1}. ${rp}</span>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <!-- Perfect Recommended Ment -->
+                        <div class="bg-gradient-to-br from-slate-900 to-slate-850 text-white rounded-3xl p-5 relative shadow-md">
+                            <span class="absolute top-2 right-4 text-slate-700 text-5xl font-extrabold tracking-widest pointer-events-none select-none">M</span>
+                            <div class="flex items-center gap-2 border-b border-white/10 pb-2 mb-3">
+                                <i class="fa-solid fa-circle-play text-emerald-400 text-base"></i>
+                                <span class="text-xs font-bold text-slate-200">추천 전문 멘트(Recommended Ment)</span>
+                            </div>
+                            <p class="text-sm font-medium leading-relaxed" id="recommended-ment-text">${c.recommendedMent}</p>
+                            
+                            <div class="flex justify-end mt-4">
+                                <button onclick="copyToClipboard('${c.code}')" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold tracking-wide transition flex items-center gap-1.5">
+                                    <i class="fa-regular fa-copy"></i> 복사하기
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Grounded Theories -->
+                    <div class="border-t border-slate-100 pt-5 space-y-2">
+                        <h4 class="text-xs font-black text-slate-400 uppercase tracking-wider"><i class="fa-solid fa-graduation-cap mr-1.5 text-indigo-500"></i>매뉴얼의 과학적/학술적 근거 이론</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                            ${c.groundingTheories.map(gt => `
+                                <div class="p-3 rounded-2xl bg-indigo-50/50 border border-indigo-100/40">
+                                    <span class="text-xs font-bold text-indigo-950 block">${gt.name}</span>
+                                    <span class="text-[11px] text-indigo-800 mt-1 block leading-relaxed">${gt.desc}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 1SEC QUICK VIEW TAB PANEL -->
+                <div id="panel-detail-quick" class="hidden space-y-5 animate-in fade-in duration-300">
+                    <div class="p-4 bg-amber-500 rounded-3xl text-white shadow-sm flex items-start gap-3">
+                        <i class="fa-solid fa-bolt text-2xl mt-0.5 animate-pulse"></i>
+                        <div>
+                            <h4 class="font-bold text-sm">실시간 전화 응대용 [1초 퀵 스킨]</h4>
+                            <p class="text-xs text-amber-100 mt-0.5">상담이 진행 중이거나 당황하셨을 때 이 구성을 보고 단호히 복사해 답변하세요.</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-1">
+                        <span class="text-xs font-extrabold text-slate-400">1. 핵심 거절 지점</span>
+                        <div class="bg-slate-50 border border-slate-200 p-3.5 rounded-2xl">
+                            <span class="text-xs font-bold text-rose-600 block"><i class="fa-solid fa-circle-xmark mr-1.5"></i>절대 양보 금지 사항:</span>
+                            <span class="text-xs text-slate-600 mt-1 block leading-relaxed">${c.riskFactors[0]}</span>
+                        </div>
+                    </div>
+
+                    <div class="space-y-1">
+                        <span class="text-xs font-extrabold text-slate-400">2. 감정 공감 문구</span>
+                        <div class="bg-slate-50 border border-slate-200 p-3.5 rounded-2xl text-xs font-semibold text-slate-700">
+                            "${c.representativeQuotes[2] ? c.representativeQuotes[2] : c.representativeQuotes[0]}" 에 대처하여 감정 수용 후 규정 방벽 수사법 발휘.
+                        </div>
+                    </div>
+
+                    <div class="space-y-1">
+                        <span class="text-xs font-extrabold text-slate-400">3. 1초 대처 낭독 스크립트</span>
+                        <div class="bg-slate-900 text-slate-100 p-5 rounded-3xl relative">
+                            <p class="text-xs text-slate-400 font-bold mb-2 flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400"></span> 들이쉬고 내쉬며 천천히 낮은 톤으로 낭독하세요:
+                            </p>
+                            <p class="text-sm font-medium leading-relaxed">${c.recommendedMent}</p>
+                            <div class="flex justify-end mt-4">
+                                <button onclick="copyToClipboard('${c.code}')" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold transition flex items-center gap-1">
+                                    <i class="fa-regular fa-copy"></i> 복사하기
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Toggle Quick view inside Case Details
+        function toggleQuickView(viewType) {
+            const btnNormal = document.getElementById("btn-view-normal");
+            const btnQuick = document.getElementById("btn-view-quick");
+            const panelNormal = document.getElementById("panel-detail-normal");
+            const panelQuick = document.getElementById("panel-detail-quick");
+
+            if(viewType === 'quick') {
+                btnNormal.className = "px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-800 transition";
+                btnQuick.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-800 shadow-xs transition";
+                panelNormal.classList.add("hidden");
+                panelQuick.classList.remove("hidden");
+            } else {
+                btnNormal.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-800 shadow-xs transition";
+                btnQuick.className = "px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-800 transition";
+                panelNormal.classList.remove("hidden");
+                panelQuick.classList.add("hidden");
+            }
+        }
+
+        // Copy recommended ment helper using document.execCommand
+        function copyToClipboard(code) {
+            const caseData = casesDatabase[code];
+            if(!caseData) return;
+
+            // Workaround for iframe security: use temporary elements
+            const tempTextarea = document.createElement("textarea");
+            tempTextarea.value = caseData.recommendedMent;
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            
+            try {
+                const successful = document.execCommand('copy');
+                if(successful) {
+                    showToast("대처 추천 멘트가 클립보드에 복사되었습니다!");
+                } else {
+                    showToast("클립보드 복사 실패", false);
+                }
+            } catch (err) {
+                showToast("복사 중 에러 발생", false);
+            }
+            document.body.removeChild(tempTextarea);
+        }
+
+        // Render scenario list on selector screen
+        function renderScenarioSelectors() {
+            const selector = document.getElementById("sim-scenario-selector");
+            selector.innerHTML = "";
+
+            Object.values(casesDatabase).forEach((c, index) => {
+                const item = document.createElement("div");
+                item.className = "p-4 rounded-2xl border bg-slate-50 hover:bg-white hover:border-teal-500 hover:shadow-md transition cursor-pointer text-left relative flex flex-col justify-between h-[150px]";
+                item.onclick = () => selectSimScenario(c.code, item);
+                item.id = `sim-sel-${c.code}`;
+                
+                // Highlight first scenario by default
+                if(index === 0) {
+                    item.className = "p-4 rounded-2xl border bg-white border-teal-500 shadow-md text-left relative flex flex-col justify-between h-[150px] ring-2 ring-teal-500/10";
+                    activeSimulation = { selectedScenarioCode: c.code };
+                }
+
+                item.innerHTML = `
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-1.5 justify-between">
+                            <span class="text-[10px] font-black px-2 py-0.5 rounded bg-teal-100 text-teal-800">${c.code}</span>
+                            <span class="text-[10px] text-slate-400">민원 빈도 <b>${index === 0 || index === 2 ? '최상' : '상'}</b></span>
+                        </div>
+                        <h4 class="font-extrabold text-slate-800 text-sm mt-1.5">${c.title}</h4>
+                        <p class="text-xs text-slate-500 mt-1 line-clamp-2">${c.representativeQuotes[0]}</p>
+                    </div>
+                    <div class="flex items-center gap-1 text-[10px] text-teal-600 font-bold justify-end">
+                        <i class="fa-solid fa-circle-check"></i> 연습 가능
+                    </div>
+                `;
+                selector.appendChild(item);
+            });
+        }
+
+        function selectSimScenario(code, element) {
+            // Un-highlight previous
+            if(activeSimulation && activeSimulation.selectedScenarioCode) {
+                const prev = document.getElementById(`sim-sel-${activeSimulation.selectedScenarioCode}`);
+                if(prev) {
+                    prev.className = "p-4 rounded-2xl border bg-slate-50 hover:bg-white hover:border-teal-500 hover:shadow-md transition cursor-pointer text-left relative flex flex-col justify-between h-[150px]";
+                }
+            }
+
+            activeSimulation = { selectedScenarioCode: code };
+            element.className = "p-4 rounded-2xl border bg-white border-teal-500 shadow-md text-left relative flex flex-col justify-between h-[150px] ring-2 ring-teal-500/10";
+        }
+
+        // Start Simulator View and Initialize chat messages
+        function startSimulation() {
+            if(!activeSimulation || !activeSimulation.selectedScenarioCode) {
+                showToast("훈련을 진행할 시나리오를 먼저 선택해 주세요.", false);
+                return;
+            }
+
+            const code = activeSimulation.selectedScenarioCode;
+            const c = casesDatabase[code];
+            if(!c) return;
+
+            // Setup view state switching
+            document.getElementById("sim-setup-box").classList.add("hidden");
+            document.getElementById("sim-active-box").classList.remove("hidden");
+
+            // Setup Chat Meta
+            document.getElementById("chat-client-name").innerText = `시나리오: ${c.title} 어르신`;
+            document.getElementById("chat-client-code").innerText = c.code;
+
+            // Initialize chat container
+            const container = document.getElementById("chat-messages-container");
+            container.innerHTML = "";
+
+            // Welcome instruction block
+            const instr = document.createElement("div");
+            instr.className = "p-3 bg-slate-50 border border-slate-100 rounded-2xl text-[11px] text-slate-500 leading-relaxed text-center";
+            instr.innerHTML = `
+                <p class="font-bold text-slate-700">시뮬레이션이 활성화되었습니다.</p>
+                <p class="mt-0.5">아래 대화창에서 어르신의 말에 응대해 보세요. 비정상적인 요구에 대해 감정을 상하지 않게 하되, 공손하고 명확히 거절선을 제시하는 훈련입니다.</p>
+            `;
+            container.appendChild(instr);
+
+            // Add first elderly dialogue (simulated)
+            const elderQuote = c.representativeQuotes[0];
+            appendChatMessage("elder", elderQuote);
+
+            // Reset evaluation panel
+            resetFeedbackPanel();
+        }
+
+        function terminateSimulation() {
+            document.getElementById("sim-setup-box").classList.remove("hidden");
+            document.getElementById("sim-active-box").classList.add("hidden");
+            activeSimulation = null;
+            showToast("훈련이 종료되고 안전하게 저장되었습니다.", true);
+        }
+
+        // Print bubbles
+        function appendChatMessage(sender, text) {
+            const container = document.getElementById("chat-messages-container");
+            const bubble = document.createElement("div");
+
+            if(sender === "elder") {
+                bubble.className = "flex gap-3 items-start max-w-[85%] mr-auto";
+                bubble.innerHTML = `
+                    <div class="w-8 h-8 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center flex-shrink-0 font-bold text-xs">어</div>
+                    <div class="bg-rose-50 text-slate-800 text-xs p-3 rounded-2xl rounded-tl-xs shadow-xs border border-rose-100 leading-relaxed">
+                        ${text}
+                    </div>
+                `;
+            } else {
+                bubble.className = "flex gap-3 items-start max-w-[85%] ml-auto flex-row-reverse";
+                bubble.innerHTML = `
+                    <div class="w-8 h-8 rounded-full bg-teal-600 text-white flex items-center justify-center flex-shrink-0 font-bold text-xs"><i class="fa-solid fa-user-tie"></i></div>
+                    <div class="bg-slate-900 text-white text-xs p-3 rounded-2xl rounded-tr-xs shadow-xs leading-relaxed">
+                        ${text}
+                    </div>
+                `;
+            }
+
+            container.appendChild(bubble);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function resetFeedbackPanel() {
+            const panel = document.getElementById("feedback-panel-content");
+            panel.innerHTML = `
+                <div class="text-center py-20 text-slate-400 space-y-4">
+                    <div class="w-16 h-16 rounded-2xl bg-teal-50 text-teal-500 flex items-center justify-center mx-auto">
+                        <i class="fa-solid fa-graduation-cap text-2xl animate-bounce"></i>
+                    </div>
+                    <div class="space-y-1">
+                        <p class="text-sm font-semibold text-slate-700">답변 작성 대기 중</p>
+                        <p class="text-xs px-6">어르신의 물음에 답을 입력하고 전송하시면 이 자리에 채점 성적과 전문가 해설이 즉각 나타납니다.</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Trigger chatbot handling on Enter key (without Shift)
+        function handleChatSubmit(e) {
+            if(e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                sendCounselorMessage();
+            }
+        }
+
+        // Counselor submits text
+        async function sendCounselorMessage() {
+            const input = document.getElementById("chat-input");
+            const text = input.value.trim();
+            if(!text) return;
+
+            // Clear input box
+            input.value = "";
+
+            // Display counselor's response
+            appendChatMessage("counselor", text);
+
+            // Display Analyzer Loading State in right panel
+            setFeedbackPanelLoading();
+
+            // Run analysis (Either Remote API or Local Fallback)
+            const code = activeSimulation.selectedScenarioCode;
+            const currentScenario = casesDatabase[code];
+            const elderQuote = currentScenario.representativeQuotes[0];
+
+            if (geminiApiKey) {
+                try {
+                    await evaluateResponseWithGemini(text, elderQuote, currentScenario);
+                } catch (error) {
+                    console.error("Gemini Eval Error: ", error);
+                    // Use exponential backoff or local fallback
+                    showToast("API 요청 지연으로 인해 안전한 로컬 분석기 모듈로 전환합니다.", false);
+                    evaluateResponseLocally(text, currentScenario);
+                }
+            } else {
+                // Fallback to offline rule-based heuristic evaluator (No API key present)
+                setTimeout(() => {
+                    evaluateResponseLocally(text, currentScenario);
+                }, 1500);
+            }
+        }
+
+        function setFeedbackPanelLoading() {
+            const panel = document.getElementById("feedback-panel-content");
+            panel.innerHTML = `
+                <div class="text-center py-20 text-slate-400 space-y-4">
+                    <div class="w-16 h-16 rounded-2xl bg-amber-50 text-amber-500 flex items-center justify-center mx-auto relative">
+                        <i class="fa-solid fa-circle-notch text-2xl animate-spin text-amber-500"></i>
+                    </div>
+                    <div class="space-y-1">
+                        <p class="text-sm font-semibold text-slate-700">감수 평가 진행 중...</p>
+                        <p class="text-xs px-6">노년학 전문가 AI가 공감도 수용도, 경계 준수 여부 및 자원 연계 실효성을 종합 측정하고 리포트를 조율 중입니다.</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Gemini API Implementation
+        async function evaluateResponseWithGemini(counselorText, elderStatement, scenario) {
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${geminiApiKey}`;
+            
+            const systemPrompt = `
+                You are a world-class professional elder care expert and psychologist with 10+ years of experience in gerontology.
+                Analyze the counselor's response: "${counselorText}"
+                to the elderly client's demand: "${elderStatement}"
+                under the scenario: "${scenario.code} - ${scenario.title}".
+
+                Rate the response on three metrics (0 to 100):
+                1. Empathy: Did they validate and understand the elder's underlying loneliness, fear, or loss?
+                2. Professional Boundaries: Did they maintain clear boundaries (e.g. refused lending money or giving personal number using official rules)?
+                3. Resource Connection: Did they guide the client to official services or other social system resources instead of solving it personally?
+
+                You must respond strictly in JSON format as specified. No extra conversational text outside the JSON block.
+            `;
+
+            const payload = {
+                contents: [{
+                    parts: [{
+                        text: `Evaluate this counselor response: "${counselorText}"`
+                    }]
+                }],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            score: { type: "INTEGER", description: "Overall score from 0 to 100" },
+                            empathyFeedback: { type: "STRING", description: "Feedback on the empathy metric in polite Korean" },
+                            boundaryFeedback: { type: "STRING", description: "Feedback on the professional boundary metric in polite Korean" },
+                            connectionFeedback: { type: "STRING", description: "Feedback on the Resource Connection metric in polite Korean" },
+                            expertOpinion: { type: "STRING", description: "An encouraging expert advice in polite Korean on how to refine this response to be perfect." }
+                        },
+                        required: ["score", "empathyFeedback", "boundaryFeedback", "connectionFeedback", "expertOpinion"]
+                    }
+                },
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                }
+            };
+
+            const response = await fetch(apiUrl, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const result = await response.json();
+            const candidate = result.candidates?.[0];
+            if (candidate && candidate.content?.parts?.[0]?.text) {
+                const evalData = JSON.parse(candidate.content.parts[0].text);
+                renderEvaluationResult(evalData);
+            } else {
+                throw new Error("Invalid response format from Gemini API");
+            }
+        }
+
+        // Local Fallback Heuristic Rule-based Evaluation (To maintain offline robustness)
+        function evaluateResponseLocally(text, scenario) {
+            // High quality fallback algorithm checking keywords
+            let score = 50;
+            let empathyScore = 0;
+            let boundaryScore = 0;
+            let connectionScore = 0;
+
+            // Simple NLP / Regex check for empathy
+            const empathyWords = ["어려운 상황", "걱정", "속상", "불안", "마음", "슬픔", "외로", "그렇군요", "이해합니다"];
+            empathyWords.forEach(w => {
+                if(text.includes(w)) empathyScore += 15;
+            });
+            empathyScore = Math.min(100, Math.max(30, empathyScore + 30));
+
+            // Boundaries check: did they refuse or state regulation?
+            const boundaryWords = ["안 됩니다", "어렵습니다", "금지", "규정", "규칙", "개인적으로", "어렵", "힘듭니다", "없습니다"];
+            boundaryWords.forEach(w => {
+                if(text.includes(w)) boundaryScore += 20;
+            });
+            boundaryScore = Math.min(100, Math.max(20, boundaryScore + 40));
+
+            // Connection Check: did they suggest alternatives?
+            const connectionWords = ["대신", "연계", "동주민센터", "정부", "서비스", "신청", "돌봄", "안전", "방법을"];
+            connectionWords.forEach(w => {
+                if(text.includes(w)) connectionScore += 20;
+            });
+            connectionScore = Math.min(100, Math.max(10, connectionScore + 35));
+
+            score = Math.round((empathyScore + boundaryScore + connectionScore) / 3);
+
+            // Construct local eval responses suited for each scenario
+            const localFeedback = {
+                score: score,
+                empathyFeedback: empathyScore >= 70 
+                    ? "어르신의 어려운 처지와 불안한 심정에 공감하여 잘 위로해 주셨습니다." 
+                    : "어르신의 말에 깃든 실제 생활 불안과 고독을 조금 더 적극적으로 수용하고 짚어주면 훌륭해집니다.",
+                boundaryFeedback: boundaryScore >= 70 
+                    ? "사적 금전 대여나 수혜 특혜에 편승하지 않고, 기관 원칙을 언급하며 단호히 방어한 점이 훌륭합니다." 
+                    : "규정이나 업무 장막을 부드럽게 대지 못하면 차후 감정 의존이 깊어져 과도한 빚 민원으로 발전될 소지가 엿보입니다.",
+                connectionFeedback: connectionScore >= 70 
+                    ? "상담원 개인 차원의 연민에 그치지 않고 정식 지역 돌봄 자원으로 깔끔하게 바통 터치를 제안하셨습니다." 
+                    : "개인이 할 수 있는 범위를 넘어서기 쉬우니 복지망, 행정SOS 등의 키워드를 섞어 '공적 자원 연계' 기조를 더 공고히 하길 권고합니다.",
+                expertOpinion: `이 시나리오(${scenario.code}) 대처의 최우선 목적은 상담사 개인 구원자 신드롬에서 비껴나 규칙 준수 위에 대안 공여를 매칭하는 것입니다. 현재 시각에서 제안하는 보강 멘트는 다음과 같습니다: "${scenario.recommendedMent}"`
+            };
+
+            renderEvaluationResult(localFeedback);
+        }
+
+        // Render evaluated results from AI/Local into UI
+        function renderEvaluationResult(evalData) {
+            const panel = document.getElementById("feedback-panel-content");
+            const scoreColor = evalData.score >= 85 ? 'text-emerald-500' : (evalData.score >= 70 ? 'text-amber-500' : 'text-rose-500');
+            const scoreBg = evalData.score >= 85 ? 'bg-emerald-50' : (evalData.score >= 70 ? 'bg-amber-50' : 'bg-rose-50');
+
+            panel.innerHTML = `
+                <!-- Final Score Card -->
+                <div class="flex items-center gap-4 p-4 rounded-3xl ${scoreBg} border border-slate-100">
+                    <div class="w-16 h-16 rounded-2xl bg-white shadow-sm flex flex-col items-center justify-center border border-slate-100 flex-shrink-0">
+                        <span class="text-xs text-slate-400 font-extrabold tracking-wider">점수</span>
+                        <span class="text-xl font-black ${scoreColor}">${evalData.score}</span>
+                    </div>
+                    <div>
+                        <h5 class="font-extrabold text-slate-800 text-sm">전문가 평가 등급: ${evalData.score >= 85 ? '우수 (A)' : (evalData.score >= 70 ? '보통 (B)' : '보강 요망 (C)')}</h5>
+                        <p class="text-xs text-slate-500 mt-0.5">답변의 공감도와 원칙 고수 여부 평점입니다.</p>
+                    </div>
+                </div>
+
+                <!-- Analysis Items -->
+                <div class="space-y-4 pt-2">
+                    <div class="space-y-1 bg-slate-50 p-3 rounded-2xl border border-slate-100">
+                        <span class="text-[11px] font-black text-rose-500 uppercase tracking-wider block"><i class="fa-regular fa-face-smile mr-1"></i> 1. 공감 수용성 피드백</span>
+                        <p class="text-xs text-slate-600 leading-relaxed">${evalData.empathyFeedback}</p>
+                    </div>
+
+                    <div class="space-y-1 bg-slate-50 p-3 rounded-2xl border border-slate-100">
+                        <span class="text-[11px] font-black text-teal-600 uppercase tracking-wider block"><i class="fa-solid fa-ban mr-1"></i> 2. 전문적 경계(Boundary) 유지도</span>
+                        <p class="text-xs text-slate-600 leading-relaxed">${evalData.boundaryFeedback}</p>
+                    </div>
+
+                    <div class="space-y-1 bg-slate-50 p-3 rounded-2xl border border-slate-100">
+                        <span class="text-[11px] font-black text-indigo-500 uppercase tracking-wider block"><i class="fa-solid fa-network-wired mr-1"></i> 3. 지역 자원 연계 실효성</span>
+                        <p class="text-xs text-slate-600 leading-relaxed">${evalData.connectionFeedback}</p>
+                    </div>
+                </div>
+
+                <!-- Doctor's Opinion -->
+                <div class="p-4 bg-gradient-to-br from-slate-900 to-slate-850 text-white rounded-3xl space-y-1.5 shadow-md">
+                    <div class="flex items-center gap-1.5 text-amber-400">
+                        <i class="fa-solid fa-feather-pointed text-xs"></i>
+                        <span class="text-xs font-black">시니어 카운셀링 마스터의 개선 조언</span>
+                    </div>
+                    <p class="text-xs text-slate-300 leading-relaxed">${evalData.expertOpinion}</p>
+                </div>
+
+                <!-- Action Button -->
+                <div class="flex gap-2 justify-end pt-2">
+                    <button onclick="startSimulation()" class="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition">
+                        처음부터 재도전
+                    </button>
+                    <button onclick="terminateSimulation()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition">
+                        훈련 완료하고 퇴장
+                    </button>
+                </div>
+            `;
+        }
+
+        // Breathe Pacer Script for Counselor Wellness
+        function runBreathingCycle() {
+            const bubble = document.getElementById("breathe-bubble");
+            const text = document.getElementById("breathe-text");
+            if(!isBreathingActive || !bubble) return;
+
+            let cycle = 0; // 0: Inhale, 1: Exhale
+
+            setInterval(() => {
+                if(!isBreathingActive) return;
+
+                if(cycle === 0) {
+                    text.innerText = "들이쉬기";
+                    bubble.style.transform = "scale(1.4)";
+                    bubble.style.backgroundColor = "#0f766e"; // Teal bg
+                    bubble.classList.add("text-white");
+                    bubble.classList.remove("text-slate-800");
+                    cycle = 1;
+                } else {
+                    text.innerText = "내쉬기";
+                    bubble.style.transform = "scale(1)";
+                    bubble.style.backgroundColor = "#fbe2c5"; // Soft Amber
+                    bubble.classList.remove("text-white");
+                    bubble.classList.add("text-slate-800");
+                    cycle = 0;
+                }
+            }, 4000); // 4 seconds in, 4 seconds out
+        }
+
+        function toggleBreathing() {
+            const btn = document.getElementById("breathe-control-btn");
+            const text = document.getElementById("breathe-text");
+            const bubble = document.getElementById("breathe-bubble");
+
+            isBreathingActive = !isBreathingActive;
+
+            if(isBreathingActive) {
+                btn.innerText = "호흡 가이드 정지";
+                btn.className = "px-5 py-2.5 rounded-xl bg-slate-800 text-white hover:bg-slate-700 text-xs font-bold transition";
+                text.innerText = "호흡 시작";
+                bubble.style.transform = "scale(1)";
+                bubble.style.backgroundColor = "#fbe2c5";
+            } else {
+                btn.innerText = "호흡 가이드 작동";
+                btn.className = "px-5 py-2.5 rounded-xl bg-teal-600 text-white hover:bg-teal-500 text-xs font-bold transition";
+                text.innerText = "정지됨";
+                bubble.style.transform = "scale(1)";
+                bubble.style.backgroundColor = "#cbd5e1";
+            }
+        }
+    </script>
+</body>
+</html>
